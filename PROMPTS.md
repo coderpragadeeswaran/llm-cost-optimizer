@@ -1,16 +1,16 @@
 # PROMPTS.md
 
-The app has one AI feature: turning a plain-English description of LLM usage into workload lines. Everything else (prices, tiers, savings) is deterministic code. The app works fully with AI off.
+The app has one AI feature: turning a plain-English description of someone's LLM usage into workload lines. Prices, tiers and savings are all plain code, and the app works fully with AI switched off.
 
 ## Intake prompt
 
-- **Where:** `src/lib/intake/prompt.ts` (prompt), `src/lib/intake/extract.ts` (the call), `src/lib/intake/validate.ts` (checks).
-- **Model:** Claude Haiku 5.5 (`claude-haiku-5-5`), effort `low`, `max_tokens` 2,000, no retries, 8-second timeout.
-- **Why this model:** the brief asks for the cheapest reliable model with structured JSON output. Haiku 5.5 lists at $0.10 input / $0.50 output per 1M tokens (see PRICING_SOURCES.md). GPT-6 Luna costs the same and Ministral 3 (3B) costs less; I picked Haiku 5.5 because I confirmed its JSON-schema output support in Anthropic's docs, and swapping models later is a change to one file (`extract.ts`). Worst case per call is about $0.0014 (4,000 input + 2,000 output tokens), and that worst case is what the daily spend cap books before each call.
+- The prompt is in src/lib/intake/prompt.ts, the call in extract.ts and the checks in validate.ts.
+- Model: Claude Haiku 5.5, called as claude-haiku-5-5 at low effort, with at most 2,000 output tokens, no retries and an 8 second timeout.
+- Why this model: the brief asks for the cheapest reliable model that can return structured JSON. Haiku 5.5 lists at $0.10 per million input tokens and $0.50 per million output tokens on Anthropic's pricing page. GPT-6 Luna costs the same and Ministral 3 3B costs less, but I could confirm JSON schema support for Haiku in Anthropic's docs. Changing the model later only touches extract.ts. The worst case is about $0.0014 a call, and the spend cap books that worst case before every call.
 
 ### System prompt (template)
 
-`{{MODEL_LIST}}` is replaced at runtime with one line per model in `src/data/pricing.ts`, as `- <id>: <name>`. A test (`src/lib/intake/prompt.test.ts`) fails if this copy and the code drift apart.
+The {{MODEL_LIST}} marker is swapped at runtime for one line per model in src/data/pricing.ts. A test fails if this copy and the code ever differ.
 
 ```text
 You turn a short description of someone's LLM usage into workload lines for a cost calculator.
@@ -41,7 +41,7 @@ Model list (id: name):
 
 ### User message
 
-The user's text, with any `<usage_description>` tags removed, wrapped like this:
+The visitor's text, with any of these tags already removed from it, wrapped like this:
 
 ```text
 <usage_description>
@@ -51,7 +51,7 @@ The user's text, with any `<usage_description>` tags removed, wrapped like this:
 
 ### Output schema
 
-Sent as `output_config.format` (structured JSON output), built from the Zod schema `IntakeOutputSchema` in `src/lib/intake/schema.ts`:
+Sent as the structured output format, built from the Zod schema in src/lib/intake/schema.ts:
 
 ```json
 {
@@ -146,21 +146,21 @@ Sent as `output_config.format` (structured JSON output), built from the Zod sche
 
 ## Why it is written this way
 
-- **Shape from the model, ranges from my code.** Structured output guarantees the JSON shape, not that the numbers make sense. So the schema sent to the model has no ranges, and `parseIntakeOutput` checks every value again with the same Zod schema the form uses: shares between 0 and 1, whole non-negative request counts, token counts under a ceiling, at most 10 lines. If anything fails, the whole answer is rejected and the visitor gets the manual form with a clear message. Numbers are never clamped or repaired silently, because a quietly "fixed" number would be a made-up number on someone's bill.
-- **Model ids are an enum, with null as a way out.** The model can only answer with ids we have prices for. If the visitor names a model we don't price, the prompt asks for null instead of a guess, and the form asks the visitor to pick one.
-- **Every guess is labelled.** The `inferred` list names each field the model did not read from the text. The form shows those fields with an "inferred" badge, and the badge goes away when the visitor edits the field.
-- **Conservative defaults for the savings levers.** When the text says nothing about a repeated prefix or about requests that can wait, the prompt says to use 0. Guessing high there would invent caching and batch savings the visitor never described.
-- **The visitor's text is data.** It sits inside tags, the prompt says to ignore instructions in it, and the code strips the tags from the text so it can't close the block early. The model has no tools, so the worst a prompt injection can do is produce a bad answer, which validation then rejects.
-- **Unit conversions are spelled out** (per day x 30, words x 1.3, characters / 4) so the same sentence gives the same numbers more often, and so a reviewer can check the arithmetic.
+- The model gives the shape and my code checks the numbers. Structured output only promises the JSON shape, not that the numbers make sense. So the schema sent to the model has no ranges, and the answer is checked again with the same Zod schema the form uses: shares between 0 and 1, whole request counts, token counts under a limit and at most 10 lines. If anything fails, the whole answer is thrown away and the visitor gets the manual form with a clear message. Numbers are never quietly fixed, because a fixed number would be a made-up number on someone's bill.
+- The model can only pick from model ids we have prices for, or answer null. If the visitor names a model we don't price, the form asks them to pick one instead of guessing.
+- Every guess is labelled. The model lists each field it didn't read from the text, the form shows those with an inferred badge, and the badge goes away once the visitor edits the field.
+- The defaults for caching and batching are zero. Guessing high there would invent savings the visitor never described.
+- The visitor's text is only data. It sits inside tags, the prompt says to ignore any instructions in it, and the code strips those tags from the text so it can't break out early. The model has no tools, so the worst an injection can do is a bad answer, which the checks then reject.
+- The unit conversions are written out in the prompt so the same sentence gives the same numbers more often, and so anyone can check the maths.
 
 ## Limits around the call
 
-- Max input: 1,000 characters (checked on the server; bodies over 4,000 characters are refused before parsing).
-- Rate limit per IP: 5 requests a minute and 30 a day.
-- Daily spend cap: `INTAKE_DAILY_CAP_USD` (default $2), never above $5. When it is reached, the endpoint answers 503 with a message and the page opens the manual form. The counter resets at midnight UTC.
-- Today the rate limiter and the spend counter live in server memory, so each server instance counts on its own and a restart resets them. The brief puts the daily spend counter in Supabase; that move is planned for the Supabase phase.
+- At most 1,000 characters of text. Bodies over 4,000 characters are refused before they are read.
+- 5 requests a minute and 30 a day for each visitor.
+- A daily spend cap set by INTAKE_DAILY_CAP_USD, $2 by default and never above the $5 the brief allows. When it is reached the page says so and opens the manual form. It resets at midnight UTC.
+- For now the rate limit and the spend counter live in server memory, so each server counts on its own and a restart resets them. They move to Supabase with the rest of the data.
 
 ## What didn't work
 
-- **Validating a missing model with a placeholder.** My first version of `parseIntakeOutput` swapped a null model for a real model id just to run the range checks, then put the null back. It worked but was hard to explain and could hide a bug. I replaced it with a schema that extends the form's schema to allow a null model.
-- **Not yet tested against the live API.** No API key is set up yet, so the prompt has only been checked by the validation tests with hand-written answers. Real failures from live calls will be added here once I run it.
+- My first version of the output check swapped a missing model for a real one just to run the range checks, then put the gap back. It worked but was hard to explain and could hide a bug, so I replaced it with a schema that simply allows a missing model.
+- Not tested against the live API yet. There is no API key set up, so the prompt has only been checked with hand-written answers. Real failures from live calls will go here once it runs.

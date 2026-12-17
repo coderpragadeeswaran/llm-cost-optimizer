@@ -1,14 +1,16 @@
 # Model quality tiers
 
-The engine only recommends a model whose tier meets the line's quality need. Tiers live in `src/data/tiers.ts`.
+The engine only suggests a model whose tier is good enough for the line. The tiers are kept in src/data/tiers.ts.
 
 ## Source
-Artificial Analysis Intelligence Index, LLM leaderboard: https://artificialanalysis.ai/leaderboards/models — read 2026-12-16. It is a public, independent composite of reasoning, knowledge, maths and coding evaluations, and it scores all six providers on one scale, which a single provider's own claims cannot do.
+The Artificial Analysis Intelligence Index on their LLM leaderboard, read on 2026-12-16: https://artificialanalysis.ai/leaderboards/models
+
+It is a public, independent score that mixes reasoning, knowledge, maths and coding tests, and it puts all six providers on one scale. A provider's own claims can't do that.
 
 ## Cut-offs
-- **Frontier:** index 59 or higher
-- **Strong:** index 45 to 58
-- **Basic:** below 45, or not yet scored
+- Frontier: a score of 59 or more
+- Strong: 45 to 58
+- Basic: below 45, or no score yet
 
 ## Tiers
 
@@ -37,16 +39,16 @@ Artificial Analysis Intelligence Index, LLM leaderboard: https://artificialanaly
 
 ## Which tier a line needs
 
-| Quality need | Classification / extraction | Every other task type |
+| Quality need | Classification and extraction | Every other task type |
 |---|---|---|
 | Must stay frontier | frontier | frontier |
 | Good enough | basic | strong |
 | Cheapest that works | basic | basic |
 
 ## Where I had to use judgment
-- **The cut-offs are mine.** The leaderboard gives scores, not tiers. Frontier starts at 59 because the top five models sit at 59–65 and there is a gap to the next group. Moving the line to 57 would make GPT-6.2 Sol frontier and change some recommendations.
-- **Reasoning effort differs between rows.** The leaderboard scores each model at its own effort setting (for example "Max", "High" or "Xhigh"). A model run at lower effort in production may score lower than its tier suggests.
-- **"Pro" is not always better.** DeepSeek V4 Pro scores 23 and the newer V4.1 Flash scores 41, so Flash is ranked above Pro despite the names.
-- **Unscored models are basic.** Ministral 3 (3B) and Qwen3.5 9B have no index score yet. Treating them as basic is the safe choice, since basic is only used for easy requests and "cheapest that works" lines.
-- **"Good enough" for classification accepts basic.** Short-label tasks like tagging and extraction are where small models are routinely used. For chat, summarisation, code, RAG and agentic work, "good enough" requires strong.
-- **One general score is a simplification.** A model can be stronger at code than at chat. A per-task score would be better, but no single public source covers all 20 models per task, so the engine uses the general index plus the task rule above.
+- The cut-offs are mine. The leaderboard gives scores, not tiers. Frontier starts at 59 because the top five models sit between 59 and 65 and then there is a gap. Moving the line down to 57 would make GPT-6.2 Sol frontier and change some suggestions.
+- Each model on the leaderboard is scored at its own reasoning setting, like High or Max. A model run at a lower setting in production may do worse than its tier suggests.
+- Pro is not always better. DeepSeek V4 Pro scores 23 and the newer V4.1 Flash scores 41, so Flash ranks higher despite the names.
+- Models with no score yet, Ministral 3 3B and Qwen3.5 9B, are treated as basic. That is the safe choice because basic models only get easy requests and lines that ask for the cheapest option.
+- Good enough means a basic model is fine for classification and extraction, where small models are used all the time. For chat, summaries, code, document Q&A and agents it means strong.
+- One general score is a simplification. A model can be better at code than at chat, but no public source scores all 20 models task by task, so the engine uses the general score plus the rule above.
