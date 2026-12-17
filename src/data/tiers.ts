@@ -3,6 +3,9 @@ import type { QualityNeed, QualityTier, TaskType } from "@/engine/types";
 // Tiers come from the Artificial Analysis Intelligence Index, read 2026-12-16
 // (https://artificialanalysis.ai/leaderboards/models). Cut-offs: frontier >= 59,
 // strong 45-58, basic below 45 or unscored. MODEL_TIERS.md explains each call.
+/** The benchmark every tier comes from; the confidence chips link here. */
+export const TIER_SOURCE_URL = "https://artificialanalysis.ai/leaderboards/models";
+
 export const MODEL_TIERS: Readonly<Record<string, QualityTier>> = {
   "claude-fable-5.2": "frontier", // 65
   "gpt-6.3-astra": "frontier", // 64
