@@ -1,12 +1,19 @@
-# Retro notes (running, for RETRO.md)
+# Retro notes
 
-Raw notes kept during the week so the final RETRO.md answers are real.
+Notes I keep during the week so RETRO.md is based on what really happened.
 
-## 2026-12-16 (Day 1)
-- **Bugs:** `tsc --noEmit` failed on the `LayoutProps` global. Next.js generates route types only on dev, build or `next typegen`, so the typecheck script now runs `next typegen` first.
-- **Bugs:** installing Vitest 5 failed on a peer range: it needs `@types/node` 22+, and the scaffold had 20. Bumped to 22 to match the Node version.
-- **Decisions:** switched the open-weight provider from Groq to Together, because Groq lists its Llama models as "contact sales" with no public price.
-- **Decisions:** DeepSeek uses peak prices so the tool never overstates DeepSeek savings.
-- **AI tools:** Claude wrote a first batch-test that asserted the engine would upgrade a frontier line on DeepSeek to Gemini. The engine never upgrades (it only looks for savings), so the test was wrong, not the code. Rewrote it to check the "below tier" warning instead.
-- **AI tools:** the hand-worked calculation in the chained-levers test (Fable → Terra, routing, caching, batch, Meterline = $436.6336) matched the engine on the first run.
-- **Pricing:** a stored copy of Mistral's pricing page showed different models and prices (Large 3 at $0.50/$1.50) from the live page (Large 4 at $0.70/$2.10). Used the live page. Lesson: check prices on the live page, not cached copies.
+## 2026-12-16
+- Bug: the type check failed because Next.js creates some types only on build. The type check script now runs next typegen first.
+- Bug: Vitest 5 would not install with Node types version 20. Moved to 22 to match the Node version.
+- Decision: Together instead of Groq for the open-weight models, since Groq shows no public prices.
+- Decision: DeepSeek at peak prices so its savings are never overstated.
+- AI help: Claude wrote one test expecting the engine to move a line to a more expensive model. The engine never does that, so the test was wrong and not the code. It now checks the warning instead.
+- AI help: the hand calculation in the test that runs all five levers matched the engine the first time.
+- Prices: an old saved copy of Mistral's page didn't match the live one. Lesson learned, always use the live page.
+
+## 2026-12-17
+- Decision: honest mode ignores the Meterline discount, otherwise every bill would look like it has savings.
+- Decision: the results page came a day early, so tomorrow can go to saving and sharing reports.
+- AI help: Claude drafted the intake, the form and the results page from my direction.
+- Problem: no way to look at the page in a browser from here, so it was checked through a render test. I still need to click through it myself.
+- Money spent so far: ₹0.
