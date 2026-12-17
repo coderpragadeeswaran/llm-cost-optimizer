@@ -1,69 +1,73 @@
-# LLM Cost Optimizer (working name)
+# LLM Cost Optimizer
 
-A free web app that shows engineers and founders how much they overspend on LLM APIs and exactly how to cut it, line by line. Built for the Credex Round 1 take-home; it doubles as a lead-generation tool for Meterline, a fictional company that sells discounted committed LLM capacity.
+A free web app that shows engineers and founders how much they overspend on LLM APIs and how to cut it, line by line. I'm building it for the Credex Round 1 take-home. It also works as a lead tool for Meterline, a made-up company that sells LLM capacity at a discount.
 
-**Status:** Day 2 of 6. The pricing data, cost engine, workload form and plain-English intake are done and tested. The results page and deployment come on Days 3–4. No live URL yet.
+Status: day 2 of 6. The prices, the cost engine, the workload form, the plain-English box and the results page are done and tested. Saving and sharing reports and the deploy come next. There is no live link yet.
 
 ## Quick start
 
-Needs Node 22 and npm.
+You need Node 22 and npm.
 
 ```bash
 git clone https://github.com/coderpragadeeswaran/llm-cost-optimizer.git
 cd llm-cost-optimizer
 npm install
 npm run dev        # http://localhost:3000
-npm test           # unit tests (Vitest)
+npm test
 npm run lint
 npm run typecheck
 ```
 
 ### Environment variables
 
-Copy `.env.example` to `.env.local` (git-ignored) and fill it in. Both are optional: with no key, the plain-English box is switched off and the form still works.
+Copy .env.example to .env.local, which git ignores, and fill it in. Both are optional. Without a key the plain-English box is switched off and the form still works.
 
 | Variable | What it does |
 |---|---|
-| `ANTHROPIC_API_KEY` | Key for the intake model (Claude Haiku 5.5). Leave empty to run with AI off. |
-| `INTAKE_DAILY_CAP_USD` | Daily spend cap for the intake model. Default 2, never above 5. |
-
-Deploy steps: added on Day 4 (Vercel, Supabase, Resend).
+| `ANTHROPIC_API_KEY` | Key for the intake model, Claude Haiku 5.5. Leave it empty to run with AI off. |
+| `INTAKE_DAILY_CAP_USD` | Daily spend limit for the intake model in US dollars. Default 2, never above 5. |
 
 ## How the cost engine works
 
-The engine (`src/engine/optimize.ts`) is pure, deterministic TypeScript with no AI. For each workload line it prices the current model from list prices, then applies five levers in a fixed order. Each lever is priced on what the previous one left, so the savings add up exactly to current minus optimised and nothing is counted twice.
+The engine in src/engine/optimize.ts is plain TypeScript with no AI in it. For each line it prices the current model at list price, then runs five levers in a fixed order. Each lever works on what the one before it left, so the savings add up exactly to the difference and nothing is counted twice.
 
-1. **Downgrade:** move to the cheapest model whose quality tier meets the line's need. This runs first because it decides which model the other levers price; caching savings on a model we are replacing would not be real.
-2. **Routing:** send the share of easy requests to the cheapest small model. It runs second because it decides how traffic splits between models before any per-model discounts.
-3. **Caching:** apply each model's own cache-read and cache-write prices to the repeated prefix.
-4. **Batch:** take the provider's batch discount on the share that can wait 24 hours. It runs after caching because providers apply the batch discount on top of cache prices.
-5. **Meterline:** a flat 20% off whatever list-price spend is left.
+1. Model change: move to the cheapest model whose quality tier is good enough for the line. It goes first because it decides which model the other levers work on.
+2. Routing: send the easy share of requests to the cheapest small model.
+3. Caching: use each model's own cache prices on the part of the prompt that repeats.
+4. Batch: take the provider's batch discount on requests that can wait a day. It comes after caching because providers give the batch discount on top of cache prices.
+5. Meterline: 20% off whatever is left.
 
-Prices: `src/data/pricing.ts`, sourced in [PRICING_SOURCES.md](PRICING_SOURCES.md). Tiers: `src/data/tiers.ts`, sourced in [MODEL_TIERS.md](MODEL_TIERS.md).
+Prices are in src/data/pricing.ts with sources in [PRICING_SOURCES.md](PRICING_SOURCES.md). Tiers are in src/data/tiers.ts with sources in [MODEL_TIERS.md](MODEL_TIERS.md). All money in the app is shown in US dollars because every provider bills in dollars.
 
-### Assumptions (editable in the app later)
-- Cache hit rate 90% on the repeated prefix.
-- Easy-request share by task type: classification 50%, chat, summarisation and RAG 30%, code 15%, agentic 10%. These are estimates with no public source, lower where tasks need multi-step reasoning.
-- Current spend is assumed to use no caching or batch yet.
-- DeepSeek is priced at peak rates (off-peak is half).
-- The engine never recommends a more expensive model. If a line's model is below the tier it asks for, it keeps the model and shows a warning.
+### Assumptions
+
+All of these can be changed in the assumption ledger on the results page.
+- 90% of repeated prompt prefixes hit the cache.
+- The share of easy requests is 50% for classification, 30% for chat, summaries and document Q&A, 15% for code and 10% for agents. No public source gives these numbers, so they are my estimates, lower where the task needs more reasoning.
+- Today's spend is assumed to use no caching or batching yet.
+- DeepSeek is priced at its peak rate.
+- The engine never suggests a more expensive model. If a model is below the tier its line needs, it stays and a warning is shown.
+
+## The results page
+
+- The bill is shown as an invoice being corrected, with the old price struck through in red and each lever written in as its own line.
+- A waterfall chart shows each lever as a step down. Clicking a step shows the sum behind it, and the same numbers are listed as text.
+- Each line shows the top 3 models that are good enough, their price, their tier with a link to the source, and what you might give up.
+- The growth slider shows 12 months of spend as traffic grows, with and without the changes.
+- If you can save less than 50 dollars a month on your own, the page says you're already efficient instead of selling anything. Meterline is offered up front only when the savings pass 1,000 dollars a month. These two numbers come from the brief.
 
 ## Project layout
 
 ```
 src/
-  data/pricing.ts     prices for 20 models from 6 providers
-  data/tiers.ts       quality tier per model, and the tier each line needs
-  engine/types.ts     typed inputs and outputs
-  engine/cost.ts      per-request and cache price helpers
-  engine/assumptions.ts  default hit rate, Meterline discount, easy shares
-  engine/optimize.ts  the five levers, per line and per workload
-  engine/optimize.test.ts
-  lib/workload/       form options, Zod schema, draft lines
-  lib/intake/         plain-English intake: prompt, LLM call, output checks
-  lib/guards/         per-IP rate limit and daily spend cap
-  app/api/intake/     the only route that calls an LLM
-  components/         the intake box and the workload form
+  data/            prices and quality tiers
+  engine/          the five levers and their tests
+  lib/workload/    form options and checks
+  lib/intake/      the plain-English intake: prompt, AI call, output checks
+  lib/guards/      rate limit and daily spend cap
+  lib/results/     verdicts, the waterfall steps and the growth projection
+  app/api/intake/  the only route that calls an AI model
+  components/      the intake box, the form and the results page
 ```
 
-Prompts, the output schema and why they're written that way: [PROMPTS.md](PROMPTS.md).
+How the intake prompt is written and why is in [PROMPTS.md](PROMPTS.md).
