@@ -1,47 +1,22 @@
 "use client";
 
-import { useCallback, useMemo, useSyncExternalStore } from "react";
 import { z } from "zod";
+import { DEFAULT_ASSUMPTIONS } from "@/engine/assumptions";
 import { DraftLineSchema, emptyLine, type DraftLine } from "@/lib/workload/draft";
+import { useStored } from "./use-stored";
 
-const KEY = "workload-lines-v1";
-const CHANGE_EVENT = "workload-lines-change";
+const LinesSchema = z.array(DraftLineSchema).min(1);
+const FIRST_LINES: DraftLine[] = [emptyLine("line-1")];
 
-function subscribe(onChange: () => void) {
-  window.addEventListener("storage", onChange); // other tabs
-  window.addEventListener(CHANGE_EVENT, onChange); // this tab
-  return () => {
-    window.removeEventListener("storage", onChange);
-    window.removeEventListener(CHANGE_EVENT, onChange);
-  };
+export function useStoredLines() {
+  return useStored("workload-lines-v1", LinesSchema, FIRST_LINES);
 }
 
-const readRaw = () => window.localStorage.getItem(KEY);
-const readRawOnServer = () => null;
+const SettingsSchema = z.object({ cacheHitRate: z.number().min(0).max(1) });
+export type Settings = z.infer<typeof SettingsSchema>;
+const DEFAULT_SETTINGS: Settings = { cacheHitRate: DEFAULT_ASSUMPTIONS.cacheHitRate };
 
-/** Parses what's stored; anything broken or from an old version starts fresh. */
-function parse(raw: string | null): DraftLine[] {
-  if (raw === null) return [emptyLine("line-1")];
-  try {
-    return z.array(DraftLineSchema).min(1).parse(JSON.parse(raw));
-  } catch {
-    return [emptyLine("line-1")];
-  }
-}
-
-/**
- * Workload lines kept in localStorage so a reload doesn't lose them.
- * useSyncExternalStore reads storage only in the browser, so the server
- * render and the first client render match.
- */
-export function useStoredLines(): [DraftLine[], (next: DraftLine[]) => void] {
-  const raw = useSyncExternalStore(subscribe, readRaw, readRawOnServer);
-  const lines = useMemo(() => parse(raw), [raw]);
-
-  const setLines = useCallback((next: DraftLine[]) => {
-    window.localStorage.setItem(KEY, JSON.stringify(next));
-    window.dispatchEvent(new Event(CHANGE_EVENT));
-  }, []);
-
-  return [lines, setLines];
+/** Global assumptions the user can edit in the assumption ledger. */
+export function useStoredSettings() {
+  return useStored("workload-settings-v1", SettingsSchema, DEFAULT_SETTINGS);
 }

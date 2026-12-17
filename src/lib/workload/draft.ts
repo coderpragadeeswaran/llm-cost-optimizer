@@ -19,6 +19,8 @@ export const DraftLineSchema = z.object({
   quality: z.enum(QUALITY_NEEDS),
   cachedPrefixShare: maybeNumber,
   batchableShare: maybeNumber,
+  /** Routing split from the assumption ledger. null = the task type's default. */
+  easyShare: z.number().nullable().optional(),
   /** Fields the intake model guessed; cleared field by field as the user edits. */
   inferred: z.array(z.enum(LINE_FIELDS)),
 });
@@ -46,7 +48,7 @@ export function fromIntake({ line, inferred }: IntakeLine): DraftLine {
 
 /** The engine's line, or null while something is missing or out of range. */
 export function toWorkloadLine(draft: DraftLine): WorkloadLine | null {
-  const checked = WorkloadLineSchema.safeParse(draft);
+  const checked = WorkloadLineSchema.safeParse({ ...draft, easyShare: draft.easyShare ?? undefined });
   return checked.success ? checked.data : null;
 }
 

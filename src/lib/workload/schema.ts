@@ -18,6 +18,8 @@ export const WorkloadLineSchema = z.object({
   quality: z.enum(QUALITY_NEEDS),
   cachedPrefixShare: share,
   batchableShare: share,
+  /** Share of easy requests routed to a small model. Missing = default for the task type. */
+  easyShare: share.optional(),
 });
 
 export type WorkloadLineInput = z.infer<typeof WorkloadLineSchema>;
