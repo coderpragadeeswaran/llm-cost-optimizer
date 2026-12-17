@@ -1,12 +1,14 @@
 "use client";
 
-import { useStoredLines } from "@/lib/use-stored-lines";
+import { useStoredLines, useStoredSettings } from "@/lib/use-stored-lines";
 import { fromIntake, isBlank } from "@/lib/workload/draft";
 import { IntakeBox } from "./intake-box";
+import { ResultsSection } from "./results/results-section";
 import { WorkloadForm } from "./workload-form";
 
 export function WorkloadPlanner() {
   const [lines, setLines] = useStoredLines();
+  const [settings, setSettings] = useStoredSettings();
 
   function focusForm() {
     document.getElementById("workload-form-title")?.focus();
@@ -24,6 +26,7 @@ export function WorkloadPlanner() {
         onFallback={focusForm}
       />
       <WorkloadForm lines={lines} onChange={setLines} />
+      <ResultsSection drafts={lines} settings={settings} onDraftsChange={setLines} onSettingsChange={setSettings} />
     </div>
   );
 }
