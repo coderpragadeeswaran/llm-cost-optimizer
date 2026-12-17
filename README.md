@@ -2,7 +2,7 @@
 
 A free web app that shows engineers and founders how much they overspend on LLM APIs and exactly how to cut it, line by line. Built for the Credex Round 1 take-home; it doubles as a lead-generation tool for Meterline, a fictional company that sells discounted committed LLM capacity.
 
-**Status:** Day 1 of 6. The pricing data and cost engine are done and tested. The form, AI intake, results page and deployment come on Days 2–4. No live URL yet.
+**Status:** Day 2 of 6. The pricing data, cost engine, workload form and plain-English intake are done and tested. The results page and deployment come on Days 3–4. No live URL yet.
 
 ## Quick start
 
@@ -13,12 +13,21 @@ git clone https://github.com/coderpragadeeswaran/llm-cost-optimizer.git
 cd llm-cost-optimizer
 npm install
 npm run dev        # http://localhost:3000
-npm test           # engine tests (Vitest)
+npm test           # unit tests (Vitest)
 npm run lint
 npm run typecheck
 ```
 
-Deploy and environment variables: added on Day 4 (Vercel, Supabase, Resend).
+### Environment variables
+
+Copy `.env.example` to `.env.local` (git-ignored) and fill it in. Both are optional: with no key, the plain-English box is switched off and the form still works.
+
+| Variable | What it does |
+|---|---|
+| `ANTHROPIC_API_KEY` | Key for the intake model (Claude Haiku 5.5). Leave empty to run with AI off. |
+| `INTAKE_DAILY_CAP_USD` | Daily spend cap for the intake model. Default 2, never above 5. |
+
+Deploy steps: added on Day 4 (Vercel, Supabase, Resend).
 
 ## How the cost engine works
 
@@ -50,4 +59,11 @@ src/
   engine/assumptions.ts  default hit rate, Meterline discount, easy shares
   engine/optimize.ts  the five levers, per line and per workload
   engine/optimize.test.ts
+  lib/workload/       form options, Zod schema, draft lines
+  lib/intake/         plain-English intake: prompt, LLM call, output checks
+  lib/guards/         per-IP rate limit and daily spend cap
+  app/api/intake/     the only route that calls an LLM
+  components/         the intake box and the workload form
 ```
+
+Prompts, the output schema and why they're written that way: [PROMPTS.md](PROMPTS.md).
