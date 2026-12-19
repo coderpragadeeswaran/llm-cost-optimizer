@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { emptyLine, type DraftLine } from "@/lib/workload/draft";
 import { buildResults } from "./build";
-import { tradeOff } from "./explain";
+import { lineReason, tradeOff } from "./explain";
 import { twelveMonthSpend } from "./projection";
 import { waterfallSteps } from "./waterfall";
 import { ownSavings, totalSavings, verdictOf } from "./verdict";
@@ -75,5 +75,25 @@ describe("waterfallSteps", () => {
     expect(steps[0]!.before).toBe(workload.currentMonthly);
     steps.slice(1).forEach((s, i) => expect(s.before).toBe(steps[i]!.after));
     expect(steps.at(-1)!.after).toBeCloseTo(workload.optimisedMonthly, 9);
+  });
+});
+
+describe("edge cases", () => {
+  it("handles a line with no traffic without dividing by zero", () => {
+    const { workload } = buildResults([draft({ requestsPerMonth: 0 })], 0.9)!;
+    expect(workload.currentMonthly).toBe(0);
+    expect(verdictOf(workload)).toBe("already-efficient");
+    expect(waterfallSteps(workload).every((s) => Number.isFinite(s.after))).toBe(true);
+    expect(lineReason(workload.lines[0]!)).toBe("This line costs nothing at the volumes entered.");
+  });
+
+  it("leaves out a line with a negative number instead of pricing it", () => {
+    const results = buildResults([draft(), draft({ id: "b", avgOutputTokens: -5 })], 0.9)!;
+    expect(results.lines).toHaveLength(1);
+    expect(results.skipped).toBe(1);
+  });
+
+  it("leaves out a line whose share is over 100%", () => {
+    expect(buildResults([draft({ batchableShare: 1.5 })], 0.9)).toBeNull();
   });
 });
