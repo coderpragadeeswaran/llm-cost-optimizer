@@ -20,12 +20,19 @@ npm run typecheck
 
 ### Environment variables
 
-Copy .env.example to .env.local, which git ignores, and fill it in. Both are optional. Without a key the plain-English box is switched off and the form still works.
+Copy .env.example to .env.local, which git ignores, and fill it in. All of them are optional. Without them the plain-English box is switched off, saving reports is switched off, and the form and results still work.
 
 | Variable | What it does |
 |---|---|
 | `ANTHROPIC_API_KEY` | Key for the intake model, Claude Haiku 5.5. Leave it empty to run with AI off. |
 | `INTAKE_DAILY_CAP_USD` | Daily spend limit for the intake model in US dollars. Default 2, never above 5. |
+| `SUPABASE_URL` | Supabase project address, for reports, leads and the daily spend counter. |
+| `SUPABASE_SERVICE_ROLE_KEY` | Server-only Supabase key. It must never be exposed to the browser. |
+| `RESEND_API_KEY` | Resend key for the email with the report link. |
+| `EMAIL_FROM` | The sender for that email, from a domain verified in Resend. |
+| `SITE_URL` | The public address of the site, used in emails and share images. |
+
+To set up the database, run supabase/migrations/0001_reports_leads_spend.sql in the Supabase SQL editor.
 
 ## How the cost engine works
 
@@ -66,8 +73,18 @@ src/
   lib/intake/      the plain-English intake: prompt, AI call, output checks
   lib/guards/      rate limit and daily spend cap
   lib/results/     verdicts, the waterfall steps and the growth projection
+  lib/reports/     saving reports and leads, and the share image
+  lib/db/          Supabase client and the shared spend counter
+  lib/email/       the report email
   app/api/intake/  the only route that calls an AI model
+  app/api/reports/ saves a report and returns its public link
+  app/api/leads/   saves an email and sends the report link
+  app/r/[id]/      the public report page and its share images
   components/      the intake box, the form and the results page
 ```
+
+## Saving and sharing
+
+After the results, a visitor can save the report. Their email, company and role go into a separate leads table. The public report page at /r/ followed by a random id only shows models, volumes and savings, so no contact details can leak through a shared link. Totals are always worked out again on the server from the saved workload, so nobody can store made-up savings. A shared link shows a receipt-style preview image on X and LinkedIn.
 
 How the intake prompt is written and why is in [PROMPTS.md](PROMPTS.md).
