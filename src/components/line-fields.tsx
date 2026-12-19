@@ -142,7 +142,7 @@ export function LineFields({ line, index, canRemove, onChange, onRemove }: Props
 
       <p className="mt-3 text-sm text-ink-soft" aria-live="polite">
         {cost === null ? (
-          "Fill in every field to see this line at list price."
+          "Pick a model and fill in every number, 0 or more and shares up to 100%, to see this line at list price."
         ) : (
           <>
             At list price: <span className="figures text-ink">{usd.format(cost)}</span> a month
