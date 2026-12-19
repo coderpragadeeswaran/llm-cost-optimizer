@@ -2,7 +2,8 @@ import type { WorkloadResult } from "@/engine/types";
 import { usd } from "@/lib/results/money";
 import { ownSavings, totalSavings, verdictOf } from "@/lib/results/verdict";
 
-export function VerdictPanel({ result }: { result: WorkloadResult }) {
+/** ctaHref points at the lead form here, and back to the app on a shared report. */
+export function VerdictPanel({ result, ctaHref = "#lead-form" }: { result: WorkloadResult; ctaHref?: string }) {
   const verdict = verdictOf(result);
   const own = ownSavings(result);
 
@@ -19,7 +20,7 @@ export function VerdictPanel({ result }: { result: WorkloadResult }) {
         <p className="mt-2 text-sm text-ink-soft">
           Prices for models like yours drop a few times a year. We can tell you when one does.
         </p>
-        <a href="#lead-form" className="mt-3 inline-block rounded-sm bg-ink px-4 py-2 font-semibold text-paper">
+        <a href={ctaHref} className="mt-3 inline-block rounded-sm bg-ink px-4 py-2 font-semibold text-paper">
           Tell me when prices drop for my stack
         </a>
       </section>
@@ -36,7 +37,7 @@ export function VerdictPanel({ result }: { result: WorkloadResult }) {
           At this size, Meterline can set most of these changes up for you: committed capacity at 20% off list, and a
           gateway that sends each request to the cheapest model that can handle it.
         </p>
-        <a href="#lead-form" className="mt-3 inline-block rounded-sm bg-pen px-4 py-2 font-semibold text-paper">
+        <a href={ctaHref} className="mt-3 inline-block rounded-sm bg-pen px-4 py-2 font-semibold text-paper">
           Talk to Meterline about this bill
         </a>
       </section>

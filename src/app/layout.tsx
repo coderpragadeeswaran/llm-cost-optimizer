@@ -7,6 +7,8 @@ const fraunces = Fraunces({ variable: "--font-fraunces", subsets: ["latin"] });
 const plexMono = IBM_Plex_Mono({ variable: "--font-plex-mono", subsets: ["latin"], weight: ["400", "600"] });
 
 export const metadata: Metadata = {
+  // Share images need absolute URLs; SITE_URL is set on Vercel.
+  metadataBase: new URL(process.env.SITE_URL || "http://localhost:3000"),
   title: "LLM Cost Optimizer",
   description: "Re-price your LLM bill line by line against official prices.",
 };
