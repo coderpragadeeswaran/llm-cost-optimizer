@@ -9,7 +9,7 @@ import { waterfallSteps, type Step } from "@/lib/results/waterfall";
 const WIDTH = 640;
 const HEIGHT = 260;
 const TOP = 20;
-const BOTTOM = 40; // room for labels
+const BOTTOM = 44; // room for labels, sized to stay readable on a phone
 const COLUMNS = 7; // current, five levers, final
 
 const SHORT_LABELS: Record<Step["lever"], string> = {
@@ -43,7 +43,7 @@ export function Waterfall({ result }: { result: WorkloadResult }) {
   const pickedStep = steps.find((s) => s.lever === picked);
 
   const label = (i: number, text: string) => (
-    <text x={x(i) + barW / 2} y={HEIGHT - 22} textAnchor="middle" className="fill-ink-soft text-[11px]">
+    <text x={x(i) + barW / 2} y={HEIGHT - 16} textAnchor="middle" fontSize={17} className="fill-ink-soft">
       {text}
     </text>
   );

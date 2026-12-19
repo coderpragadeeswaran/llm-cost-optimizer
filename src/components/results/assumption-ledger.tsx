@@ -16,7 +16,7 @@ const BADGE_STYLE: Record<Source, string> = {
 
 function Badge({ source }: { source: Source }) {
   return (
-    <span className={`rounded-sm border px-1 text-[0.7rem] font-semibold uppercase tracking-wide ${BADGE_STYLE[source]}`}>
+    <span className={`inline-block whitespace-nowrap rounded-sm border px-1 text-[0.7rem] font-semibold uppercase tracking-wide ${BADGE_STYLE[source]}`}>
       {source}
     </span>
   );
@@ -47,7 +47,7 @@ function Row({ id, label, value, source, percent, why, onChange }: RowProps) {
           type="number"
           min={0}
           max={percent ? 100 : undefined}
-          className="figures w-28 rounded-sm border border-rule bg-white/70 px-2 py-1 text-right"
+          className="figures w-24 rounded-sm sm:w-28 border border-rule bg-white/70 px-2 py-1 text-right"
           value={shown}
           onChange={(e) => {
             if (e.target.value === "") return;
