@@ -35,12 +35,12 @@ export async function handleIntake(body: unknown, ip: string, deps: IntakeDeps):
   if (!deps.perMinute.allow(ip) || !deps.perDay.allow(ip)) {
     return fail(429, "That's a lot of tries in a short time. Please use the form, or try again later.");
   }
-  if (!deps.spendCap.reserve(deps.worstCaseCallUsd)) {
+  if (!(await deps.spendCap.reserve(deps.worstCaseCallUsd))) {
     return fail(503, "Plain-English input has reached today's limit. The form below works the same.");
   }
 
   const result = await deps.extract(text);
-  deps.spendCap.settle(deps.worstCaseCallUsd, result.costUsd);
+  await deps.spendCap.settle(deps.worstCaseCallUsd, result.costUsd);
 
   if (result.ok) return { status: 200, body: { ok: true, lines: result.lines } };
   if (result.kind === "timeout") return fail(504, "That took too long. Please fill in the form instead.");
