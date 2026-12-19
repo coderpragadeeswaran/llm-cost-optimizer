@@ -19,3 +19,17 @@ A short diary of technical decisions and dead ends. It matches BUILD_LOG.md.
 - Honest mode looks at the saving without Meterline. Meterline takes 20% off any bill, so counting it would always show a saving.
 - The waterfall is plain SVG drawn by hand. Each step can be clicked or reached with the keyboard, and the same numbers are listed as text for screen readers.
 - The routing split is now stored on each line so it can be edited in the ledger. Old saved lines without it still load and use the default.
+
+## 2026-12-18
+- No work on the project.
+
+## 2026-12-19
+- Reports and leads are in separate tables. The public page only reads reports, so a shared link can't leak an email even by mistake.
+- The server runs the engine again when a report is saved instead of trusting totals from the browser.
+- Report ids are 12 random bytes written as 16 URL-safe characters, short to share and too many to guess.
+- The spend cap is now async so the same code works with the in-memory counter and the Supabase one. Booking the worst case in Supabase is one SQL statement, so two servers can't both get in under the cap.
+- All tables have row level security on with no policies. Only the server, with the service role key, can read or write them.
+- A saved report never changes, so it is cached with use cache and the longest cache life. The page, its metadata and both share images read it from there.
+- The share image draws the torn edge with an inline SVG zigzag, because CSS border triangles didn't show up in next/og.
+- Dead end: a page that streams inside Suspense answers 200 even when notFound is called. I kept the streaming and made the not found page clear instead.
+- First real look at the app in a headless browser. The results page worked, with no console errors and the ledger edits changing the totals. Two layout problems on a phone were fixed.

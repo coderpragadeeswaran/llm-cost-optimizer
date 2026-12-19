@@ -23,4 +23,18 @@ A few things I had to assume because the brief allows no questions this week:
 **Stuck on:** I don't have an API key yet, so the intake prompt has only been tested with hand-written answers. The remote browser can't open a local server, so I checked the results page by rendering it in a test instead of looking at it.
 **Tomorrow:** Saving reports and leads in Supabase, the email with the report link, a public link for each report and the preview image for sharing.
 
+## Day 3 — 2026-12-18
+**Hours worked:** 0
+**Shipped today:** Nothing. I didn't work on the project today.
+**Learned:** Nothing new on the project.
+**Stuck on:** Nothing, I just didn't get to it.
+**Tomorrow:** Commit the saving and sharing work and do the polish phase.
+
+## Day 4 — 2026-12-19
+**Hours worked:** 0.25
+**Shipped today:** Committed saving and sharing. Claude drafted it at the end of Day 2 and it went in today. A visitor can now save a report after seeing the results. The workload goes to a reports table in Supabase and the email, company and role go to a separate leads table, so the public report link only shows models, volumes and savings. Resend sends the report link by email, and a shared link shows a receipt-style preview image on X and LinkedIn. The daily AI spend counter now lives in Supabase so every server counts against the same cap. Then the polish phase: for the first time I opened the app in a headless browser and clicked through it. I fixed badges that broke across lines on a phone, made the waterfall labels readable on a phone, made the form say why a line isn't priced yet, added a proper page for a report link that doesn't exist, and added three edge case tests. Wrote ARCHITECTURE.md and TESTS.md, and added screenshots, the Lighthouse scores and five decisions to the README.
+**Learned:** Lighthouse only sees the first screen, so the results page has to be checked another way. I filled in a workload in a headless browser and ran axe on it. Also, a page that streams inside Suspense still answers 200 for a missing report, so the not found page has to be clear on its own.
+**Stuck on:** Nothing is deployed yet, so the Lighthouse scores are from a local production build and need running again on the live site. Saving, the email and the share image only work once Supabase and Resend are set up.
+**Tomorrow:** The business documents: GTM, unit economics, landing copy and metrics. Then real customer conversations in the evening.
+
 Money spent so far: ₹0. Everything runs on free tiers and no AI calls have been made yet.

@@ -17,3 +17,14 @@ Notes I keep during the week so RETRO.md is based on what really happened.
 - AI help: Claude drafted the intake, the form and the results page from my direction.
 - Problem: no way to look at the page in a browser from here, so it was checked through a render test. I still need to click through it myself.
 - Money spent so far: ₹0.
+
+## 2026-12-18
+- No work on the project.
+
+## 2026-12-19
+- Bug: on a phone the badges in the assumption ledger broke in the middle, like YOU on one line and ENTERED on the next. Fixed by keeping each badge on one line.
+- Bug: the waterfall labels were about 6 pixels tall on a phone because the chart scales down. Made them bigger.
+- Bug: the share image's torn edge didn't show, because next/og ignored the CSS border trick. Drew it as an SVG instead.
+- Dead end while testing: an old server was still running on the same port, so the new build's files gave errors. Killing every Next process fixed it. Worth remembering when something works and then suddenly doesn't.
+- Decision: keep contact details in their own table so the public report can never show them.
+- AI help: Claude drafted saving and sharing at the end of Day 2. Today it opened the app in a headless browser for the first time, which is how the two phone bugs were found.
