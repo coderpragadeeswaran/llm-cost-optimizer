@@ -2,10 +2,12 @@
 
 import { useMemo, useState } from "react";
 import { buildResults } from "@/lib/results/build";
+import { verdictOf } from "@/lib/results/verdict";
 import type { Settings } from "@/lib/use-stored-lines";
 import type { DraftLine } from "@/lib/workload/draft";
 import { AssumptionLedger } from "./assumption-ledger";
 import { GrowthSlider } from "./growth-slider";
+import { LeadForm } from "./lead-form";
 import { Invoice } from "./invoice";
 import { Summary } from "./summary";
 import { VerdictPanel } from "./verdict-panel";
@@ -74,11 +76,9 @@ export function ResultsSection({ drafts, settings, onDraftsChange, onSettingsCha
       />
       <section id="lead-form" aria-labelledby="lead-title" className="border-t border-rule pt-4">
         <h3 id="lead-title" className="font-serif text-xl">
-          Keep this report
+          {verdictOf(workload) === "already-efficient" ? "Tell me when prices drop for my stack" : "Keep this report"}
         </h3>
-        <p className="text-sm text-ink-soft">
-          Your workload is saved in this browser. Emailing yourself a link to the report comes in the next update.
-        </p>
+        <LeadForm lines={lines} cacheHitRate={settings.cacheHitRate} verdict={verdictOf(workload)} />
       </section>
     </section>
   );
