@@ -1,8 +1,19 @@
 # LLM Cost Optimizer
 
-A free web app that shows engineers and founders how much they overspend on LLM APIs and how to cut it, line by line. I'm building it for the Credex Round 1 take-home. It also works as a lead tool for Meterline, a made-up company that sells LLM capacity at a discount.
+A free web app that re-prices your LLM API bill line by line against official prices and shows exactly where model choice, routing, caching and batching would cut it. It is for engineers and founders who pay for LLM APIs and want a straight answer on whether they overspend. It also works as a lead tool for Meterline, a made-up company that sells LLM capacity at a discount. I'm building it for the Credex Round 1 take-home.
 
-Status: day 2 of 6. The prices, the cost engine, the workload form, the plain-English box and the results page are done and tested. Saving and sharing reports and the deploy come next. There is no live link yet.
+Status: day 4 of 6. The app itself is built. The business documents and RETRO.md come next, and it still needs to be deployed with real keys.
+
+Live URL: not deployed yet.
+Demo video: not recorded yet.
+
+## Screenshots
+
+![Landing page](docs/screenshots/landing.png)
+![Results as a corrected invoice](docs/screenshots/results-invoice.png)
+![Savings waterfall](docs/screenshots/waterfall.png)
+![Assumption ledger](docs/screenshots/assumption-ledger.png)
+![Landing page on a phone](docs/screenshots/mobile-landing.png)
 
 ## Quick start
 
@@ -62,6 +73,18 @@ All of these can be changed in the assumption ledger on the results page.
 - Each line shows the top 3 models that are good enough, their price, their tier with a link to the source, and what you might give up.
 - The growth slider shows 12 months of spend as traffic grows, with and without the changes.
 - If you can save less than 50 dollars a month on your own, the page says you're already efficient instead of selling anything. Meterline is offered up front only when the savings pass 1,000 dollars a month. These two numbers come from the brief.
+
+## Decisions
+
+1. The cost engine has no AI in it. An LLM could write nicer explanations, but the numbers have to be the same every time and checkable by hand, so the only AI call is turning a sentence into form fields.
+2. The levers run one after another instead of being added up. It makes the code a little harder to follow, but it is the only way the savings add up to the real total without counting anything twice.
+3. The results are worked out in the browser. That makes the assumption ledger update instantly with no server call. The cost is that the engine runs again on the server when a report is saved, so stored totals can't be faked.
+4. Honest mode ignores the Meterline discount. It means fewer people see the Meterline offer, but a tool that always finds savings would not be trusted.
+5. Quality tiers come from one general benchmark plus a simple rule per task type. A score per task would be more accurate, but no public source scores all 20 models task by task, and one source I can link is easier to defend than a mix.
+
+## Lighthouse
+
+On a local production build with Lighthouse's mobile settings on 19 Dec: Performance 100, Accessibility 100, Best Practices 100. The brief asks for 85, 90 and 90 on the deployed site, so this needs running again once it is live. The results page, which Lighthouse can't reach without clicking, was also checked with axe after filling in a workload, with no problems found.
 
 ## Project layout
 
