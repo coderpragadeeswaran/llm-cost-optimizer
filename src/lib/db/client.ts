@@ -11,6 +11,14 @@ export function db(): SupabaseClient | null {
   if (client !== undefined) return client;
   const url = process.env.SUPABASE_URL;
   const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
-  client = url && key ? createClient(url, key, { auth: { persistSession: false } }) : null;
+  if (!url || !key) return (client = null);
+  try {
+    client = createClient(url, key, { auth: { persistSession: false } });
+  } catch (error) {
+    // A mistyped SUPABASE_URL used to fail the whole build. Run without
+    // saving instead, and say why in the logs.
+    console.error("Supabase is switched off, the settings look wrong:", error);
+    client = null;
+  }
   return client;
 }
