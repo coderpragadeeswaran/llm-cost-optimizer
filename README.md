@@ -84,7 +84,7 @@ All of these can be changed in the assumption ledger on the results page.
 
 ## Lighthouse
 
-On a local production build with Lighthouse's mobile settings on 19 Dec: Performance 100, Accessibility 100, Best Practices 100. The brief asks for 85, 90 and 90 on the deployed site, and the live numbers go here once they are checked. The results page, which Lighthouse can't reach without clicking, was also checked with axe after filling in a workload, with no problems found.
+On the live site, with PageSpeed Insights on mobile on 20 Dec: Performance 100, Accessibility 100, Best Practices 100 and SEO 100. First and largest contentful paint were both 0.9 seconds, total blocking time 90 ms and layout shift 0. The brief asks for at least 85, 90 and 90. The results page, which Lighthouse can't reach without clicking, was also checked with axe after filling in a workload, with no problems found.
 
 ## Project layout
 
