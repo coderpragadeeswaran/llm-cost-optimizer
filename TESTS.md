@@ -6,7 +6,7 @@ Run all of them with:
 npm test
 ```
 
-Run one file with `npx vitest run src/engine/optimize.test.ts`. They also run in GitHub Actions on every push to main, together with lint and the type check. There are 44 tests in 8 files.
+Run one file with `npx vitest run src/engine/optimize.test.ts`. They also run in GitHub Actions on every push to main, together with lint and the type check. There are 45 tests in 8 files.
 
 ## Cost engine, src/engine/optimize.test.ts
 
@@ -46,6 +46,7 @@ Run one file with `npx vitest run src/engine/optimize.test.ts`. They also run in
 | | turns a timeout into a fallback message | The 8 second timeout. |
 | src/lib/intake/prompt.test.ts | is quoted word for word in PROMPTS.md | The prompt in the docs matches the code. |
 | | strips our delimiter tags from user text | The visitor can't close the data block early. |
+| src/lib/db/client.test.ts | switches saving off instead of crashing when SUPABASE_URL is mistyped | A bad setting can't break the build. |
 | src/lib/guards/spend-cap.test.ts | swaps the booked worst case for the real cost, and resets at UTC midnight | How the in-memory spend counter books, settles and resets. |
 
 ## Results page, src/lib/results/results.test.ts

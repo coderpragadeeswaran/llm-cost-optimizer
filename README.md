@@ -2,9 +2,9 @@
 
 A free web app that re-prices your LLM API bill line by line against official prices and shows exactly where model choice, routing, caching and batching would cut it. It is for engineers and founders who pay for LLM APIs and want a straight answer on whether they overspend. It also works as a lead tool for Meterline, a made-up company that sells LLM capacity at a discount. I'm building it for the Credex Round 1 take-home.
 
-Status: day 4 of 6. The app itself is built. The business documents and RETRO.md come next, and it still needs to be deployed with real keys.
+Status: day 5 of 6. The app is built and live. The customer conversations and the demo video come last.
 
-Live URL: not deployed yet.
+Live URL: https://llm-cost-optimizer-zeta.vercel.app
 Demo video: not recorded yet.
 
 ## Screenshots
@@ -84,7 +84,7 @@ All of these can be changed in the assumption ledger on the results page.
 
 ## Lighthouse
 
-On a local production build with Lighthouse's mobile settings on 19 Dec: Performance 100, Accessibility 100, Best Practices 100. The brief asks for 85, 90 and 90 on the deployed site, so this needs running again once it is live. The results page, which Lighthouse can't reach without clicking, was also checked with axe after filling in a workload, with no problems found.
+On a local production build with Lighthouse's mobile settings on 19 Dec: Performance 100, Accessibility 100, Best Practices 100. The brief asks for 85, 90 and 90 on the deployed site, and the live numbers go here once they are checked. The results page, which Lighthouse can't reach without clicking, was also checked with axe after filling in a workload, with no problems found.
 
 ## Project layout
 
