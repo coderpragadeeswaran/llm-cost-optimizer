@@ -25,16 +25,23 @@ A few things I had to assume because the brief allows no questions this week:
 
 ## Day 3 — 2026-12-18
 **Hours worked:** 0
-**Shipped today:** Nothing. I didn't work on the project today.
+**Shipped today:** Nothing was built or committed. I only checked what was left and planned the next two days.
 **Learned:** Nothing new on the project.
 **Stuck on:** Nothing, I just didn't get to it.
 **Tomorrow:** Commit the saving and sharing work and do the polish phase.
 
 ## Day 4 — 2026-12-19
-**Hours worked:** 0.25
-**Shipped today:** Committed saving and sharing. Claude drafted it at the end of Day 2 and it went in today. A visitor can now save a report after seeing the results. The workload goes to a reports table in Supabase and the email, company and role go to a separate leads table, so the public report link only shows models, volumes and savings. Resend sends the report link by email, and a shared link shows a receipt-style preview image on X and LinkedIn. The daily AI spend counter now lives in Supabase so every server counts against the same cap. Then the polish phase: for the first time I opened the app in a headless browser and clicked through it. I fixed badges that broke across lines on a phone, made the waterfall labels readable on a phone, made the form say why a line isn't priced yet, added a proper page for a report link that doesn't exist, and added three edge case tests. Wrote ARCHITECTURE.md and TESTS.md, and added screenshots, the Lighthouse scores and five decisions to the README.
-**Learned:** Lighthouse only sees the first screen, so the results page has to be checked another way. I filled in a workload in a headless browser and ran axe on it. Also, a page that streams inside Suspense still answers 200 for a missing report, so the not found page has to be clear on its own.
-**Stuck on:** Nothing is deployed yet, so the Lighthouse scores are from a local production build and need running again on the live site. Saving, the email and the share image only work once Supabase and Resend are set up.
-**Tomorrow:** The business documents: GTM, unit economics, landing copy and metrics. Then real customer conversations in the evening.
+**Hours worked:** 2.25
+**Shipped today:** In the morning I committed saving and sharing. Claude drafted it at the end of Day 2 and it went in today. A visitor can now save a report after seeing the results. The workload goes to a reports table in Supabase and the email, company and role go to a separate leads table, so the public report link only shows models, volumes and savings. Resend sends the report link by email, and a shared link shows a receipt-style preview image on X and LinkedIn. The daily AI spend counter now lives in Supabase so every server counts against the same cap. Then the polish phase: the app was clicked through in a headless browser for the first time, which found badges that broke across lines on a phone and waterfall labels too small to read on a phone. Both are fixed, the form now says why a line isn't priced yet, a report link that doesn't exist gets a proper page, and there are three new edge case tests. ARCHITECTURE.md and TESTS.md are written, and the README has screenshots, the Lighthouse scores and five decisions. In the evening I deployed it myself. I created the Supabase project and ran the SQL migration, set up Resend, connected the repo to Vercel, added the environment variables and redeployed. Then I tested the live site: the results page, the honest mode message, saving a report, the share link and the email.
+**Learned:** Lighthouse only sees the first screen, so the results page had to be checked another way, by filling in a workload in a headless browser and running axe on it. On the live site I learned that Supabase now has two kinds of keys, and only the secret one that starts with sb_secret_ can write to the tables.
+**Stuck on:** The first deploy failed to build because my SUPABASE_URL value wasn't a plain https address. After fixing that, saving failed with a friendly error and nothing in the Vercel logs, because the code hid the real error. The cause was the key, and switching to the secret key fixed it. I skipped the Anthropic key because it needs paid credit, so the one-sentence box is off on the live site and the form is used instead. The Lighthouse scores are still from a local build.
+**Tomorrow:** Log every Supabase error so problems show up in Vercel, then the business documents: GTM, unit economics, landing copy and metrics. Real customer conversations in the evening.
 
-Money spent so far: ₹0. Everything runs on free tiers and no AI calls have been made yet.
+## Day 5 — 2026-12-20
+**Hours worked:** 0.25
+**Shipped today:** Fixed the two problems from last night's deploy. Every Supabase error is now written to the server logs, and a mistyped SUPABASE_URL now turns saving off with a clear log line instead of breaking the build, with a test for it. Wrote the business documents for me to edit: GTM.md with who the tool is for and how to get the first 100 users, UNIT_ECONOMICS.md with the maths for what a customer is worth and what 1M dollars of ARR needs, LANDING_COPY.md and METRICS.md. Drafted RETRO.md from my running notes. Added the live link to the README and checked that all 14 required files are in the repo.
+**Learned:** Working through the unit economics showed that 1M dollars of ARR is easy on revenue but thin on profit, because Meterline resells capacity at a small margin. Reaching it in a healthy way needs bigger customers or charging for the routing gateway too.
+**Stuck on:** The customer conversations. They have to be real, so they wait for tonight.
+**Tomorrow:** Write up the three customer conversations, go over RETRO.md and my self-rating, record the demo video, check Lighthouse on the live site and submit the form.
+
+Money spent so far: ₹0. Everything runs on free tiers. No AI API calls have been made, because the Anthropic key was skipped.

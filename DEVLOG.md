@@ -21,7 +21,7 @@ A short diary of technical decisions and dead ends. It matches BUILD_LOG.md.
 - The routing split is now stored on each line so it can be edited in the ledger. Old saved lines without it still load and use the default.
 
 ## 2026-12-18
-- No work on the project.
+- No build work. Only planned the next two days.
 
 ## 2026-12-19
 - Reports and leads are in separate tables. The public page only reads reports, so a shared link can't leak an email even by mistake.
@@ -33,3 +33,10 @@ A short diary of technical decisions and dead ends. It matches BUILD_LOG.md.
 - The share image draws the torn edge with an inline SVG zigzag, because CSS border triangles didn't show up in next/og.
 - Dead end: a page that streams inside Suspense answers 200 even when notFound is called. I kept the streaming and made the not found page clear instead.
 - First real look at the app in a headless browser. The results page worked, with no console errors and the ledger edits changing the totals. Two layout problems on a phone were fixed.
+- Evening: deployed on Vercel's free Hobby plan with Supabase and Resend. The email sends from Resend's test address, which only delivers to my own sign-up email until I verify a domain. No Anthropic key, so the one-sentence box is off live.
+- The first build failed because the Supabase client was created when the intake route module loaded, and an invalid SUPABASE_URL throws there. Then saving failed with nothing in the logs. The real cause was using a key that can't write, fixed with the sb_secret_ key.
+
+## 2026-12-20
+- Every Supabase error now goes to console.error, so Vercel's logs show it. The visitor still gets the plain message.
+- db() now catches a bad SUPABASE_URL, logs it and runs with saving off, instead of failing the build. A test stubs the env with an address missing https.
+- Business docs are drafts for me to edit. Every number in UNIT_ECONOMICS.md and the week 1 targets in GTM.md are stated as assumptions, and the social proof in LANDING_COPY.md is labelled as mocked.

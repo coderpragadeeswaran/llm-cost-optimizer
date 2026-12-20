@@ -19,7 +19,7 @@ Notes I keep during the week so RETRO.md is based on what really happened.
 - Money spent so far: ₹0.
 
 ## 2026-12-18
-- No work on the project.
+- No build work, only planning.
 
 ## 2026-12-19
 - Bug: on a phone the badges in the assumption ledger broke in the middle, like YOU on one line and ENTERED on the next. Fixed by keeping each badge on one line.
@@ -28,3 +28,10 @@ Notes I keep during the week so RETRO.md is based on what really happened.
 - Dead end while testing: an old server was still running on the same port, so the new build's files gave errors. Killing every Next process fixed it. Worth remembering when something works and then suddenly doesn't.
 - Decision: keep contact details in their own table so the public report can never show them.
 - AI help: Claude drafted saving and sharing at the end of Day 2. Today it opened the app in a headless browser for the first time, which is how the two phone bugs were found.
+- Deploy, evening: the build failed on a SUPABASE_URL that wasn't a plain https address. Then saving failed with an empty log, because the code hid the error. Took guessing to find it was the key. Switching to the sb_secret_ key fixed it.
+- Decision: skipped the Anthropic key since it needs paid credit. The app works without it.
+
+## 2026-12-20
+- Fix: log every Supabase error, and don't let a bad SUPABASE_URL break the build. Both came straight out of last night.
+- Learned from the unit economics: 1M ARR is easy on revenue and thin on profit for a capacity reseller.
+- Customer conversations tonight, written up tomorrow.
