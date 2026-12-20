@@ -12,10 +12,12 @@ export function createSupabaseSpendCap(client: SupabaseClient, capUsd: number, n
   return {
     async reserve(worstCaseUsd) {
       const { data, error } = await client.rpc("reserve_llm_spend", { p_day: today(now()), amount: worstCaseUsd, cap: capUsd });
+      if (error) console.error("Booking LLM spend failed:", error.message);
       return !error && data === true;
     },
     async settle(reservedUsd, actualUsd) {
-      await client.rpc("settle_llm_spend", { p_day: today(now()), reserved: reservedUsd, actual: actualUsd });
+      const { error } = await client.rpc("settle_llm_spend", { p_day: today(now()), reserved: reservedUsd, actual: actualUsd });
+      if (error) console.error("Settling LLM spend failed:", error.message);
     },
     async spentToday() {
       const { data } = await client.from("llm_spend").select("spent_usd").eq("day", today(now())).maybeSingle();

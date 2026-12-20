@@ -34,6 +34,7 @@ export async function saveReport(client: SupabaseClient, input: SaveReportInput)
 /** The public part of a report: workload and assumptions only. Leads live in their own table. */
 export async function getReport(client: SupabaseClient, id: string): Promise<StoredReport | null> {
   const { data, error } = await client.from("reports").select("id, created_at, lines, cache_hit_rate").eq("id", id).maybeSingle();
+  if (error) console.error("Loading report failed:", error.message);
   if (error || !data) return null;
   // Check stored data the same way as new input, in case the schema has moved on.
   const parsed = SaveReportSchema.safeParse({ lines: data.lines, cacheHitRate: Number(data.cache_hit_rate) });

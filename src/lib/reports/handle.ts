@@ -30,7 +30,9 @@ export async function handleSaveReport(body: unknown, ip: string, deps: SaveDeps
   try {
     const id = await deps.save(parsed.data);
     return { status: 200, body: { ok: true, id, url: reportUrl(deps.siteUrl, id) } };
-  } catch {
+  } catch (error) {
+    // The visitor gets a plain message; the real reason goes to the server logs.
+    console.error("Saving report failed:", error);
     return fail(502, "Couldn't save the report just now. Please try again in a minute.");
   }
 }
@@ -58,7 +60,8 @@ export async function handleLead(body: unknown, ip: string, deps: LeadDeps): Pro
 
   try {
     await deps.saveLead(parsed.data);
-  } catch {
+  } catch (error) {
+    console.error("Saving lead failed:", error);
     return fail(502, "Couldn't save your details just now. Please try again in a minute.");
   }
 
